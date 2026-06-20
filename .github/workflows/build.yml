@@ -35,20 +35,12 @@ jobs:
                   else
                     echo "STATUS=release" >> $GITHUB_ENV
                   fi
-            - name: Publish Snapshot
-              if: "${{ env.STATUS != 'release' && github.event_name == 'push' && github.ref == 'refs/heads/master' }}"
-              run: ./gradlew publishAllPublicationsToSonatypeSnapshots
+            - name: Publish to Repsy
+              if: "${{ (github.event_name == 'push' && github.ref == 'refs/heads/master') || github.event_name == 'release' }}"
+              run: ./gradlew publishAllPublicationsToRepsyRepository
               env:
-                  ORG_GRADLE_PROJECT_sonatypeUsername: "${{ secrets.SONATYPE_USERNAME }}"
-                  ORG_GRADLE_PROJECT_sonatypePassword: "${{ secrets.SONATYPE_PASSWORD }}"
-            - name: Publish Release
-              if: "${{ env.STATUS == 'release' && github.event_name == 'release' }}"
-              run: ./gradlew publishReleaseCentralPortalBundle
-              env:
-                  ORG_GRADLE_PROJECT_sonatypeUsername: "${{ secrets.SONATYPE_USERNAME }}"
-                  ORG_GRADLE_PROJECT_sonatypePassword: "${{ secrets.SONATYPE_PASSWORD }}"
-                  ORG_GRADLE_PROJECT_signingKey: "${{ secrets.SIGNING_KEY }}"
-                  ORG_GRADLE_PROJECT_signingPassword: "${{ secrets.SIGNING_PASSWORD }}"
+                  ORG_GRADLE_PROJECT_repsyUsername: "${{ secrets.REPSY_USERNAME }}"
+                  ORG_GRADLE_PROJECT_repsyPassword: "${{ secrets.REPSY_PASSWORD }}"
             - name: Publish Modrinth
               if: "${{ env.STATUS == 'release' && github.event_name == 'release' }}"
               run: ./gradlew publishModrinth
